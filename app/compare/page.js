@@ -1,11 +1,12 @@
-import Compare from "../../components/compare";
-import { PageIntro } from "../../components/primitives";
-import { models, tasks, types } from "../../lib/data";
+import Compare from "@/components/compare";
+import { PageIntro } from "@/components/primitives";
+import { models, modelEntry, tasks, types } from "@/lib/data";
 
 export const metadata = { title: "Compare" };
 export default function Comparison() {
+  const available = models.map(model => ({ ...modelEntry(model), scores: model.scores })).filter(model => model.count);
   return <>
-    <PageIntro label="MODEL COMPARISON" title="Compare models">Set models side by side across task types or inspect a specific evaluation.</PageIntro>
-    <Compare models={models.map(({ name, family, dimensions, context, scores }) => ({ name, family, dimensions, context, scores }))} tasks={tasks} types={types} />
+    <PageIntro title="Compare models">Compare up to four models on shared tasks. Copy the link to share your selection.</PageIntro>
+    <Compare models={available} tasks={tasks} types={types}/>
   </>;
 }

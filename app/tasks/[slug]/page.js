@@ -1,9 +1,9 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import Results from "@/components/results";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { tasks, taskModels } from "../../../lib/data";
-import { formatScore, metrics, number, slug } from "../../../lib/metrics";
-import { Empty, ModelLink, PageIntro, Stats } from "../../../components/primitives";
+import { metrics, number, slug } from "../../../lib/metrics";
+import { Empty, PageIntro, Stats } from "../../../components/primitives";
 
 export function generateStaticParams() {
   return tasks.map(task => ({ slug: slug(task.name) }));
@@ -30,10 +30,7 @@ export default async function Task({ params }) {
     </div>
     <h2 className="table-heading">Model results <small>{rows.length}</small></h2>
     <p className="fine">All archived scores for this task are shown with their training overlap labels.</p>
-    {rows.length ? <div className="table-wrap" tabIndex={0} role="region" aria-label="Task scores"><Table>
-      <TableHeader><TableRow><TableHead scope="col">Model</TableHead><TableHead scope="col">Family</TableHead><TableHead scope="col" aria-sort="descending">{metrics[task.type]?.[0] || "Score"}</TableHead><TableHead scope="col">Overlap</TableHead><TableHead scope="col">Provenance</TableHead></TableRow></TableHeader>
-      <TableBody>{rows.map(row => <TableRow key={row.name}><TableHead scope="row"><ModelLink name={row.name}/></TableHead><TableCell>{row.family}</TableCell>
-        <TableCell>{formatScore(row.value)}</TableCell><TableCell><span className={"status " + row.overlap}>{row.overlap}</span></TableCell><TableCell>{row.modified ? "Modified code" : "Recorded commit"}</TableCell></TableRow>)}</TableBody>
-    </Table></div> : <Empty>No archived scores for this task.</Empty>}
+    {rows.length ? <Results byModel rows={rows.map(row => ({ ...row, group: row.family }))} metric={metrics[task.type]?.[0]}/>
+      : <Empty>No archived scores for this task.</Empty>}
   </>;
 }

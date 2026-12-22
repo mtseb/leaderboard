@@ -7,7 +7,7 @@ export const metadata = { title: "Tasks" };
 export default function Tasks() {
   const entries = tasks.map(task => ({ ...task, id: slug(task.name), count: taskModels(task).length }));
   return <>
-    <PageIntro label="TASK CATALOG" title="Evaluation tasks">Find a task by domain, signal, channel count or sequence length. Open a result table to inspect model scores and training overlap.</PageIntro>
+    <PageIntro title="Tasks">Find a task by domain, signal, channel count or sequence length. Open a result table to inspect model scores and training overlap.</PageIntro>
     <Catalog kind="tasks" entries={entries} />
   </>;
 }

@@ -3,37 +3,38 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Sun, Moon, Monitor, BookOpen, GitBranch } from "lucide-react";
+import { CopyLink, Segmented } from "./controls";
 
-const routes = [["/", "Overview"], ["/benchmarks/", "Benchmarks"], ["/models/", "Models"], ["/tasks/", "Tasks"], ["/compare/", "Compare"]];
+const routes = [["/", "Home"], ["/benchmarks/", "Benchmarks"], ["/models/", "Models"], ["/tasks/", "Tasks"], ["/compare/", "Compare"]];
 
-export default function Header() {
-  const pathname = usePathname();
+function ThemeToggle() {
   const [theme, setTheme] = useState("system");
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme || "system");
-  }, []);
+  useEffect(() => setTheme(document.documentElement.dataset.theme || "system"), []);
   function change(value) {
     setTheme(value);
     document.documentElement.dataset.theme = value;
     try { localStorage.setItem("mtseb-theme", value); } catch {}
   }
+  return <Segmented label="Theme" value={theme} onChange={change}
+    options={[["light", "Light", Sun], ["system", "System", Monitor], ["dark", "Dark", Moon]]}/>;
+}
+
+export default function Header() {
+  const pathname = usePathname();
   return <header className="site-header">
-    <div className="frame header-inner">
-      <Link className="brand" href="/" aria-label="MTSEB overview">
-        <img src="/mtseb.svg" alt="" width="32" height="32" />
-        <span>MTSEB<span className="brand-note">BENCHMARK</span></span>
-      </Link>
-      <nav aria-label="Main navigation">{routes.map(([href, title]) => {
-        const active = href === "/" ? pathname === href : pathname.startsWith(href);
-        return <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined}>{title}</Link>;
-      })}</nav>
-      <div className="utilities">
-        <a href="https://github.com/mtseb/mtseb/tree/main/docs">Docs ↗</a>
-        <NativeSelect aria-label="Theme" value={theme} onChange={event => change(event.target.value)}>
-          <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-        </NativeSelect>
-      </div>
+    <Link className="brand" href="/" aria-label="MTSEB overview">
+      <img src="/mtseb.svg" alt="" width="26" height="26" /> MTSEB
+    </Link>
+    <nav aria-label="Main navigation">{routes.map(([href, title]) => {
+      const active = href === "/" ? pathname === href : (pathname + "/").startsWith(href);
+      return <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined}>{title}</Link>;
+    })}</nav>
+    <div className="utilities">
+      <ThemeToggle/>
+      <CopyLink/>
+      <a href="https://github.com/mtseb/mtseb" aria-label="MTSEB on GitHub"><GitBranch size={16}/><span>MTSEB</span></a>
+      <a href="https://github.com/mtseb/mtseb/tree/main/docs" aria-label="Documentation"><BookOpen size={16}/><span>Documentation</span></a>
     </div>
   </header>;
 }

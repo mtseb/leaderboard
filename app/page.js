@@ -1,48 +1,54 @@
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { complete, evaluations, models, suites, tasks, types } from "../lib/data";
-import { number, metrics, summary } from "../lib/metrics";
-import { ModelLink, PageIntro, Score, Stats } from "../components/primitives";
+import { ArrowRight } from "lucide-react";
+import { complete, evaluations, models, suites, tasks } from "@/lib/data";
+import { formatScore, metrics, number, summary } from "@/lib/metrics";
+import { EntityCard, ModelLink, PageIntro, Tag } from "@/components/primitives";
+import Discovery from "@/components/discovery";
+
+function Featured({ suite }) {
+  const leaders = complete.map(model => ({ name: model.name, ...summary(model, suite.tasks) }))
+    .filter(row => row.value != null)
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)).slice(0, 4);
+  return <EntityCard title={suite.title} href={"/benchmarks/" + suite.id + "/"} tone={suite.title}
+    badge={<Tag tone={suite.title}>v1</Tag>} description={complete.length + " models · " + suite.tasks.length + " tasks"}>
+    <div className="leader-row eyebrow"><span>Top models</span><span>{metrics[suite.title][0]}</span></div>
+    {leaders.map(row => <div className="leader-row" key={row.name}>
+      <ModelLink name={row.name}/><span title={row.count + " eligible tasks"}>{formatScore(row.value)}</span>
+    </div>)}
+  </EntityCard>;
+}
+
+function domainGroups() {
+  return [...new Set(tasks.map(task => task.domain))].map(title => {
+    const group = tasks.filter(task => task.domain === title);
+    return { title, href: "/tasks/?domain=" + encodeURIComponent(title),
+      text: [...new Set(group.map(task => task.signal))].join(" · "),
+      summary: group.length + " tasks · " + new Set(group.map(task => task.dataset)).size + " datasets",
+      count: group.length };
+  }).sort((a, b) => b.count - a.count);
+}
 
 export default function Home() {
-  const featured = suites.slice(1).map(suite => {
-    const ranked = complete.map(model => ({ model, cell: summary(model, suite.tasks) }))
-      .filter(entry => entry.cell.value !== null)
-      .sort((left, right) => right.cell.value - left.cell.value);
-    return { ...suite, top: ranked[0] };
-  });
-  const domains = new Set(tasks.map(task => task.domain)).size;
+  const categories = suites.slice(1);
+  const groups = categories.slice(3).concat(categories.slice(0, 3)).map(suite => ({
+    title: suite.title, href: "/benchmarks/" + suite.id + "/", text: metrics[suite.title][1],
+    summary: suite.tasks.length + " tasks · " + metrics[suite.title][0],
+  }));
   return <>
-    <PageIntro label="MTSEB V1" title="Benchmark overview" aside={
-      <Button asChild><Link href="/benchmarks/v1/">Open rankings ↗</Link></Button>
-    }>
-      Explore time series embedding results by model, task type and dataset.
-    </PageIntro>
-    <div className="detail-panel overview-stats">
-      <Stats items={[
-        ["Complete models", number(complete.length)], ["Evaluation tasks", number(tasks.length)],
-        ["Recorded scores", number(evaluations)], ["Dataset domains", number(domains)],
-      ]} />
+    <PageIntro title="Benchmark Overview" aside={<Link href="/benchmarks/">See all benchmarks <ArrowRight size={15}/></Link>}/>
+    <div className="section-head featured-title">
+      <Tag tone="Complete">Featured</Tag>
+      <Link href="/benchmarks/v1/">MTSEB v1 rankings <ArrowRight size={14}/></Link>
     </div>
-    <section className="section">
-      <div className="section-head"><div><div className="eyebrow">PERFORMANCE</div><h2>Explore by task type</h2></div><Link href="/benchmarks/">All benchmarks →</Link></div>
-      <div className="feature-grid">{featured.map(({ id, title, tasks: group, top }) =>
-        <Card className="feature" key={id}>
-          <div className="feature-top"><Badge variant="secondary" className="pill">{group.length} tasks</Badge></div>
-          <Link className="feature-link" href={"/benchmarks/" + id + "/"}><h3>{title}</h3><span>↗</span></Link>
-          <p>{metrics[title]?.[1]}</p>
-          <div className="feature-score">
-            <div><small>LEADING FULL RUN</small>{top ? <ModelLink name={top.model.name}/> : "—"}</div>
-            {top && <div><small>{metrics[title]?.[0]}</small><Score cell={top.cell}/></div>}
-          </div>
-        </Card>
-      )}</div>
-    </section>
-    <section className="section explore-links">
-      <Link href="/models/"><span className="eyebrow">MODEL CATALOG</span><h2>{models.length} registered models <span>↗</span></h2><p>Inspect architectures, embedding dimensions and result coverage.</p></Link>
-      <Link href="/tasks/"><span className="eyebrow">TASK CATALOG</span><h2>{tasks.length} tasks · {domains} domains <span>↗</span></h2><p>Explore {types.length} task types by domain, signal, channel count and length.</p></Link>
-    </section>
+    <div className="feature-grid">{categories.slice(0, 3).map(suite => <Featured key={suite.id} suite={suite}/>)}</div>
+    <div className="explore-grid">
+      <Discovery title="Task types" subtitle="Rankings by evaluation metric" href="/benchmarks/" groups={groups} tone="Signal"/>
+      <Discovery title="Domains" subtitle="Time series grouped by application" href="/tasks/" groups={domainGroups()} tone="Clustering"/>
+    </div>
+    <div className="overview-links">
+      <Link href="/models/">{models.length} registered models <ArrowRight size={14}/></Link>
+      <Link href="/tasks/">{tasks.length} tasks <ArrowRight size={14}/></Link>
+      <Link href="/benchmarks/v1/">{number(evaluations)} archived scores <ArrowRight size={14}/></Link>
+    </div>
   </>;
 }

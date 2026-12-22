@@ -1,15 +1,22 @@
-import Catalog from "../../components/catalog";
-import { PageIntro } from "../../components/primitives";
-import { suites, complete } from "../../lib/data";
+import Catalog from "@/components/catalog";
+import { PageIntro } from "@/components/primitives";
+import { suites, complete } from "@/lib/data";
+import { metrics } from "@/lib/metrics";
 
 export const metadata = { title: "Benchmarks" };
 export default function Benchmarks() {
-  const entries = suites.map(suite => ({
-    id: suite.id, name: suite.title, description: suite.description, taskCount: suite.tasks.length,
-    count: complete.length, domains: new Set(suite.tasks.map(task => task.domain)).size,
-  }));
+  const entries = suites.map(suite => {
+    const values = key => [...new Set(suite.tasks.map(task => task[key]))];
+    const types = values("type");
+    return {
+      id: suite.id, name: suite.title, description: metrics[suite.title]?.[1] || suite.description,
+      taskCount: suite.tasks.length, count: complete.length, domains: values("domain").length,
+      type: types.length === 1 ? types[0] : null, types, typeCount: types.length,
+      domain: values("domain"), channels: values("channels"),
+    };
+  });
   return <>
-    <PageIntro label="BENCHMARKS" title="Evaluation suites">Explore the complete MTSEB v1 suite or one task type at a time.</PageIntro>
-    <Catalog kind="benchmarks" entries={entries} />
+    <PageIntro title="All benchmarks">Open MTSEB v1 for the full rankings or explore a single task type. Rankings include models with a complete run.</PageIntro>
+    <Catalog kind="benchmarks" entries={entries}/>
   </>;
 }
