@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { complete, evaluations, models, suites, tasks, types } from "../lib/data";
 import { number, metrics, summary } from "../lib/metrics";
-import { ModelLink, Score } from "../components/primitives";
+import { ModelLink, PageIntro, Score, Stats } from "../components/primitives";
 
 export default function Home() {
   const featured = suites.slice(1).map(suite => {
@@ -15,30 +15,17 @@ export default function Home() {
   });
   const domains = new Set(tasks.map(task => task.domain)).size;
   return <>
-    <section className="hero">
-      <div className="hero-copy">
-        <div className="eyebrow"><span className="dot"/> MTSEB / V1</div>
-        <h1>Time series<br/>embeddings<span>.</span></h1>
-        <p>A benchmark for what a time series model can represent. Follow the results from model to task, and compare scores on shared evaluations.</p>
-        <div className="actions">
-          <Button asChild className="button primary"><Link href="/benchmarks/v1/">Explore the leaderboard <span>↗</span></Link></Button>
-          <Button asChild variant="outline" className="button quiet"><Link href="/compare/">Compare models <span>→</span></Link></Button>
-        </div>
-      </div>
-      <aside className="hero-data" aria-label="Benchmark snapshot">
-        <div className="hero-window"><span>SERIES LENGTHS</span><span>52 TASKS SHOWN</span></div>
-        <div className="signal-bars" aria-hidden="true">
-          {tasks.filter((_, index) => index % 3 === 0).slice(0, 52).map(task =>
-            <i key={task.name} style={{ "--height": (Math.log2(task.length + 1) * 4) + "%" }} />
-          )}
-        </div>
-        <div className="hero-stats">
-          <div><strong>{complete.length}</strong><span>complete models</span></div>
-          <div><strong>{number(tasks.length)}</strong><span>evaluation tasks</span></div>
-          <div><strong>{number(evaluations)}</strong><span>recorded scores</span></div>
-        </div>
-      </aside>
-    </section>
+    <PageIntro label="MTSEB V1" title="Benchmark overview" aside={
+      <Button asChild><Link href="/benchmarks/v1/">Open rankings ↗</Link></Button>
+    }>
+      Explore time series embedding results by model, task type and dataset.
+    </PageIntro>
+    <div className="detail-panel overview-stats">
+      <Stats items={[
+        ["Complete models", number(complete.length)], ["Evaluation tasks", number(tasks.length)],
+        ["Recorded scores", number(evaluations)], ["Dataset domains", number(domains)],
+      ]} />
+    </div>
     <section className="section">
       <div className="section-head"><div><div className="eyebrow">PERFORMANCE</div><h2>Explore by task type</h2></div><Link href="/benchmarks/">All benchmarks →</Link></div>
       <div className="feature-grid">{featured.map(({ id, title, tasks: group, top }) =>
