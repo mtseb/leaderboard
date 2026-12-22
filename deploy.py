@@ -3,7 +3,6 @@
 from pathlib import Path
 
 from huggingface_hub import HfApi, get_token
-from huggingface_hub.errors import RepositoryNotFoundError
 
 REPO_ID = "MTSEB/leaderboard"
 SPACE_FILES = ["README.md", "index.html"]
@@ -19,17 +18,11 @@ def deploy() -> None:
 
     api = HfApi(token=token)
     api.whoami()
-    try:
-        space = api.space_info(REPO_ID)
-    except RepositoryNotFoundError:
-        api.create_repo(REPO_ID, repo_type="space", private=False, space_sdk="static")
-        space = api.space_info(REPO_ID)
-
+    space = api.space_info(REPO_ID)
     if space.private:
-        api.update_repo_settings(REPO_ID, repo_type="space", private=False)
-        space = api.space_info(REPO_ID)
-    if space.private:
-        raise SystemExit("Hugging Face did not confirm public visibility.")
+        raise SystemExit(
+            "The leaderboard Space is private. Review its visibility before publishing."
+        )
 
     commit = api.upload_folder(
         repo_id=REPO_ID,

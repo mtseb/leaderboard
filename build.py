@@ -42,7 +42,11 @@ def read_scores(results, model, tasks):
             raise ValueError(f"Result metadata does not match the benchmark: {path}")
         if not math.isfinite(result.main_score):
             raise ValueError(f"Result score is not finite: {path}")
-        scores[task.name] = [result.main_score, result.leakage, int(result.is_code_modified)]
+        scores[task.name] = [
+            result.main_score,
+            result.leakage,
+            int(result.is_code_modified),
+        ]
         counts[result.leakage] += 1
         modified += result.is_code_modified
     return scores, counts, modified
@@ -75,13 +79,22 @@ def main():
     coverage, overview, models = [], [], []
     for model in mtseb.read_all_models():
         scores, counts, modified = read_scores(args.results, model, tasks)
-        coverage.append([
-            model.name, model.family, model.embed_dim, len(scores), len(tasks) - len(scores),
-            *counts.values(), modified,
-        ])
+        coverage.append(
+            [
+                model.name,
+                model.family,
+                model.embed_dim,
+                len(scores),
+                len(tasks) - len(scores),
+                *counts.values(),
+                modified,
+            ]
+        )
         models.append([model.name, model.family, model.embed_dim, scores])
         if len(scores) == len(tasks):
-            means = [value for group in by_type.values() for value in average(scores, group)]
+            means = [
+                value for group in by_type.values() for value in average(scores, group)
+            ]
             overview.append([model.name, *means])
     if not overview:
         raise ValueError(f"No complete runs found in {args.results}")
@@ -89,7 +102,14 @@ def main():
     payload = {
         "models": models,
         "tasks": [
-            [t.name, t.type, t.dataset.domain, t.dataset.signal, t.dataset.channels, t.dataset.length_bin]
+            [
+                t.name,
+                t.type,
+                t.dataset.domain,
+                t.dataset.signal,
+                t.dataset.channels,
+                t.dataset.length_bin,
+            ]
             for t in tasks
         ],
         "types": list(by_type),
@@ -97,19 +117,43 @@ def main():
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     source = (ROOT / "space/template.html").read_text(encoding="utf-8")
-    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
-    (output / "index.html").write_text(source.replace("DATA_HERE", data), encoding="utf-8")
+    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace(
+        "<", r"\u003c"
+    )
+    (output / "index.html").write_text(
+        source.replace("DATA_HERE", data), encoding="utf-8"
+    )
     card = (ROOT / "space/README.md").read_text(encoding="utf-8")
-    card = card.replace("BENCHMARK_COMMIT", benchmark_commit).replace("RESULTS_COMMIT", results_commit)
+    card = card.replace("BENCHMARK_COMMIT", benchmark_commit).replace(
+        "RESULTS_COMMIT", results_commit
+    )
     (output / "README.md").write_text(card, encoding="utf-8")
-    write_csv(output / "coverage.csv", [
-        "Model", "Family", "Dimensions", "Completed", "Missing", "Unseen", "Unknown", "Seen",
-        "Modified",
-    ], coverage)
-    write_csv(output / "overview.csv", [
-        "Model", *(column for category in by_type for column in (category, f"{category} n")),
-    ], overview)
-    print(f"{len(overview)} complete models, {len(tasks)} tasks, {sum(r[3] for r in coverage)} scores")
+    write_csv(
+        output / "coverage.csv",
+        [
+            "Model",
+            "Family",
+            "Dimensions",
+            "Completed",
+            "Missing",
+            "Unseen",
+            "Unknown",
+            "Seen",
+            "Modified",
+        ],
+        coverage,
+    )
+    write_csv(
+        output / "overview.csv",
+        [
+            "Model",
+            *(column for category in by_type for column in (category, f"{category} n")),
+        ],
+        overview,
+    )
+    print(
+        f"{len(overview)} complete models, {len(tasks)} tasks, {sum(r[3] for r in coverage)} scores"
+    )
 
 
 if __name__ == "__main__":
