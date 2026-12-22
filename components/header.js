@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sun, Moon, Monitor, BookOpen, GitBranch } from "lucide-react";
 import { CopyLink, Segmented } from "./controls";
+import { activeSection } from "../lib/navigation";
 
 const routes = [["/", "Home"], ["/benchmarks/", "Benchmarks"], ["/models/", "Models"], ["/tasks/", "Tasks"], ["/compare/", "Compare"]];
 
@@ -21,15 +22,14 @@ function ThemeToggle() {
 }
 
 export default function Header() {
-  const pathname = usePathname();
+  const current = activeSection(usePathname());
   return <header className="site-header">
     <Link className="brand" href="/" aria-label="MTSEB overview">
       <img src="/mtseb.svg" alt="" width="26" height="26" /> MTSEB
     </Link>
-    <nav aria-label="Main navigation">{routes.map(([href, title]) => {
-      const active = href === "/" ? pathname === href : (pathname + "/").startsWith(href);
-      return <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined}>{title}</Link>;
-    })}</nav>
+    <nav aria-label="Main navigation">{routes.map(([href, title]) =>
+      <Link key={href} href={href} prefetch={false} aria-current={current === href ? "page" : undefined}>{title}</Link>
+    )}</nav>
     <div className="utilities">
       <ThemeToggle/>
       <CopyLink/>
