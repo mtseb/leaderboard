@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MTSEB · Model explorer</title>
+<script>
+const themeStorageKey = 'mtseb-theme';
+function setTheme(theme) {
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.dataset.theme = theme;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+}
+try {
+  setTheme(localStorage.getItem(themeStorageKey));
+} catch {
+  setTheme('system');
+}
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f6fa;
+  --text: #152536;
+  --muted: #5a6b7d;
+  --surface: #fff;
+  --border: #d5dde6;
+  --divider: #e6ecf2;
+  --heading: #e9eff5;
+  --heading-text: #364c61;
+  --highlight: #eef7ff;
+  --active: #123854;
+  --active-text: #fff;
+  --accent: #00695c;
+  --accent-surface: #def4ed;
+  --link: #155581;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"],
+:root:not([data-theme]) {
+  --dark-page: #101821;
+  --dark-text: #e4edf6;
+  --dark-muted: #aab9c8;
+  --dark-surface: #172330;
+  --dark-border: #415469;
+  --dark-divider: #334456;
+  --dark-heading: #243649;
+  --dark-heading-text: #d1e0ee;
+  --dark-highlight: #223449;
+  --dark-active: #9bc9f0;
+  --dark-active-text: #102536;
+  --dark-accent: #93e4ca;
+  --dark-accent-surface: #173b37;
+  --dark-link: #a6d6fa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --page: var(--dark-page);
+    --text: var(--dark-text);
+    --muted: var(--dark-muted);
+    --surface: var(--dark-surface);
+    --border: var(--dark-border);
+    --divider: var(--dark-divider);
+    --heading: var(--dark-heading);
+    --heading-text: var(--dark-heading-text);
+    --highlight: var(--dark-highlight);
+    --active: var(--dark-active);
+    --active-text: var(--dark-active-text);
+    --accent: var(--dark-accent);
+    --accent-surface: var(--dark-accent-surface);
+    --link: var(--dark-link);
+  }
+}
+:root[data-theme="dark"] {
+    --page: var(--dark-page);
+    --text: var(--dark-text);
+    --muted: var(--dark-muted);
+    --surface: var(--dark-surface);
+    --border: var(--dark-border);
+    --divider: var(--dark-divider);
+    --heading: var(--dark-heading);
+    --heading-text: var(--dark-heading-text);
+    --highlight: var(--dark-highlight);
+    --active: var(--dark-active);
+    --active-text: var(--dark-active-text);
+    --accent: var(--dark-accent);
+    --accent-surface: var(--dark-accent-surface);
+    --link: var(--dark-link);
+}
+.theme-control { display: flex; align-items: center; gap: 8px; }
+#box { scrollbar-color: var(--border) var(--surface); }
+input::placeholder { color: var(--muted); opacity: 1; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--page);font:14px system-ui,sans-serif}main{max-width:1480px;margin:auto;padding:28px 4vw}header,nav,.tools,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}b{font-size:17px}svg{vertical-align:middle;margin-right:9px}small,.muted,p{color:var(--muted)}h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.5px;margin:32px 0 4px}p{line-height:1.6;margin:8px 0 20px}button,select,input{font:inherit;background:var(--surface);padding:9px 12px;border:1px solid var(--border);border-radius:7px;color:inherit}select,input{max-width:100%}button,select{cursor:pointer}button:hover,button.on{background:var(--active);color:var(--active-text)}nav{margin:22px 0 14px;gap:5px}.tools{gap:8px}nav button{border-color:transparent;font-weight:550}#box{overflow:auto;max-height:67vh;background:var(--surface);border:1px solid var(--border);border-radius:10px}table{border-collapse:separate;border-spacing:0;min-width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:13px 15px;border-bottom:1px solid var(--divider)}th{background:var(--heading);color:var(--heading-text);position:sticky;top:0;cursor:pointer;font-size:13px;z-index:2}td:first-child,th:first-child{text-align:left;position:sticky;left:0;z-index:1;font-weight:600}td:first-child{background:var(--surface)}th:first-child{z-index:3}tr:hover td{background:var(--highlight)}.best{color:var(--accent);background:var(--accent-surface);font-weight:700}td small{font-size:11px;display:inline-block;min-width:22px}#stats{font-size:14px;color:var(--accent);font-weight:600}.line{justify-content:space-between;margin:16px 0 10px}.tag{background:var(--accent-surface);color:var(--accent);padding:6px 11px;border-radius:20px;font-size:12px}#info{font-size:13px}#export{color:var(--link)}#export:hover{color:var(--active-text)}summary{cursor:pointer;font-weight:600}details{margin:16px 0}
+</style>
+<main><header><b><svg width="40" height="28" viewBox="0 0 40 28"><path d="M0 15H8L13 4L19 25L25 8L30 15H40" fill="none" stroke="#008578" stroke-width="3"/></svg>MTSEB &nbsp; <small>v1</small></b><label class="theme-control">Theme
+<select id="theme">
+<option value="system">System</option>
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+</label></header>
+<h1>Time series embeddings</h1><div id="stats"></div><nav id="tabs"></nav>
+<div class="tools"><input id="search" placeholder="Search models…" aria-label="Search models"><select id="family" aria-label="Model family"><option value="">All model families</option></select><select id="axis" aria-label="Domain"></select><select id="signal" aria-label="Signal"></select><select id="shape" aria-label="Channels"></select><select id="lengths" aria-label="Length"></select><select id="task" aria-label="Task"></select><button id="reset">Reset</button></div>
+<div class="line"><span id="note"></span><button id="export">Download CSV ↓</button></div>
+<div id="box"><table><thead></thead><tbody></tbody></table></div>
+<p id="info"></p><details><summary>How to read these results</summary><p>Only models with every archived task appear in the score tables. Coverage includes all registered models. Each score is the arithmetic mean of eligible main scores within one type. The small number is the number used. Seen tasks are excluded, unknown training overlap is included. A dash means no eligible score. Different models can cover different tasks. Green marks column leaders among displayed models. No overall score is calculated. Modified counts results recorded with uncommitted code changes. Retrieval has no active tasks.</p></details></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id), {models,tasks,types}=data, total=tasks.length;
+const themeSelect = $('theme');
+themeSelect.value = document.documentElement.dataset.theme || 'system';
+themeSelect.addEventListener('change', () => {
+  const theme = themeSelect.value;
+  setTheme(theme);
+  try {
+    localStorage.setItem(themeStorageKey, theme);
+  } catch {
+    // The theme still works while the current page is open.
+  }
+});
+const complete=m=>Object.keys(m[3]).length===total;
+const metrics = {
+  Classification: 'Accuracy', Clustering: 'V-measure', Regression: 'R²',
+  Anomaly: 'VUS-PR', Segmentation: 'Covering', Retrieval: 'nDCG@10'
+};
+for (const family of [...new Set(models.map(model => model[1]))].sort()) {
+  $('family').add(new Option(family, family));
+}
+$('family').onchange = render;
+const filters=['axis','signal','shape','lengths','task'], labels=['All domains','All signals','All channels','All lengths','All tasks'],cols=[2,3,4,5,0];
+const tabs=['Overview',...types,'Coverage'];
+const coverageTab = tabs.length - 1;
+let tab=0,sort=2,dir=-1,records=[],heads=[];
+$('stats').textContent=models.filter(complete).length+' complete models   ·   '+total+' tasks   ·   '+models.reduce((a,m)=>a+Object.keys(m[3]).length,0).toLocaleString('en-US')+' evaluations';
+function selectTab(i){
+ tab=i;sort=i===coverageTab?1:i===0?2:1;dir=-1;
+ [...$('tabs').children].forEach((b,j)=>b.className=i===j?'on':'');
+ filters.forEach((id,j)=>{
+ const el=$(id);el.hidden=i===coverageTab;el.replaceChildren(new Option(labels[j],''));
+ const pool=tasks.filter(t=>!i||t[1]===types[i-1]);
+ [...new Set(pool.map(t=>t[cols[j]]))].sort().forEach(v=>el.add(new Option(v,v)));
+ el.onchange=render;
+ });render();
+}
+tabs.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>selectTab(i);$('tabs').append(b)});
+function render(){
+ const coverage=tab===coverageTab, kinds=tab?[types[tab-1]]:types;
+ const pool=tasks.filter(t=>kinds.includes(t[1])&&filters.every((id,j)=>!$(id).value||t[cols[j]]===$(id).value));
+ heads=coverage?['Model','Done','Missing','Unseen','Unknown','Seen','Modified','Dimensions']:['Model',...kinds.map(k=>tab?metrics[k]:k),'Unseen','Unknown','Seen','Modified'];
+ records=[];
+ for(const m of models){
+ if((!coverage&&!complete(m))||!m[0].toLowerCase().includes($('search').value.trim().toLowerCase())||($('family').value&&m[1]!==$('family').value))continue;
+ const rows=(coverage?tasks:pool).filter(t=>m[3][t[0]]).map(t=>[t[1],...m[3][t[0]]]);
+ const counts=['unseen','unknown','seen'].map(k=>rows.filter(r=>r[2]===k).length);counts.push(rows.filter(r=>r[3]).length);
+ const ns=[];
+ const means=kinds.map(k=>{const a=rows.filter(r=>r[0]===k&&r[2]!=='seen');ns.push(a.length);return a.length?a.reduce((s,r)=>s+r[1],0)/a.length:null});
+ records.push({values:coverage?[m[0],rows.length,total-rows.length,...counts,m[2]]:[m[0],...means,...counts],ns});
+ }
+ records.sort((a,b)=>{const x=a.values[sort],y=b.values[sort];if(x===y)return a.values[0].localeCompare(b.values[0]);if(x===null)return 1;if(y===null)return -1;return dir*(typeof x==='string'?x.localeCompare(y):x-y)});
+ const tr=document.createElement('tr');heads.forEach((h,i)=>{let th=document.createElement('th');th.textContent=h+(i===sort?(dir===1?' ↑':' ↓'):'');th.onclick=()=>{dir=sort===i?-dir:i===0?1:-1;sort=i;render()};tr.append(th)});
+ document.querySelector('thead').replaceChildren(tr);
+ const body=document.querySelector('tbody');body.replaceChildren();
+ const best=heads.map((h,i)=>Math.max(...records.map(r=>r.values[i]??-Infinity)));
+ for(const r of records){const row=body.insertRow();r.values.forEach((x,i)=>{const cell=row.insertCell();if(!coverage&&i>0&&i<=kinds.length&&x!==null){cell.textContent=x.toFixed(4);let n=document.createElement('small');n.textContent=r.ns[i-1];cell.append(n);if(x===best[i])cell.className='best'}else cell.textContent=x??'—'})}
+ $('note').textContent=records.length+' models   /   '+(coverage?total:pool.length)+' tasks   ·   Sorted by '+heads[sort];
+ $('info').textContent=coverage?'All registered models, including partial and missing runs.':'Scores show the mean and task count. Seen tasks are excluded. Unknown overlap is included. Click a heading to sort.';
+ $('box').scrollTop=0;
+}
+$('search').oninput=render;$('reset').onclick=()=>{$('search').value='';$('family').value='';selectTab(tab)};
+$('export').onclick=()=>{let csv=[heads,...records.map(r=>r.values)].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='MTSEB-'+tabs[tab]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+selectTab(0);
+</script></html>

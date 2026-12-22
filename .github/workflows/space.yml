@@ -1,0 +1,53 @@
+name: Build and deploy leaderboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leaderboard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the leaderboard
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Build the static site
+        shell: bash
+        run: |
+          set -euo pipefail
+          source sources.env
+          git clone --quiet --no-checkout https://github.com/mtseb/mtseb.git "$RUNNER_TEMP/benchmark"
+          git -C "$RUNNER_TEMP/benchmark" checkout --quiet --detach "$MTSEB_BENCHMARK_COMMIT"
+          git clone --quiet --no-checkout https://github.com/mtseb/results.git "$RUNNER_TEMP/results"
+          git -C "$RUNNER_TEMP/results" checkout --quiet --detach "$MTSEB_RESULTS_COMMIT"
+          python3 -m venv "$RUNNER_TEMP/tooling"
+          "$RUNNER_TEMP/tooling/bin/python" -m pip install 'uv==0.14.0'
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/benchmark-env"
+          "$RUNNER_TEMP/tooling/bin/uv" sync --project "$RUNNER_TEMP/benchmark" --locked --no-dev
+          "$UV_PROJECT_ENVIRONMENT/bin/python" build.py --results "$RUNNER_TEMP/results"
+
+      - name: Publish to Hugging Face
+        if: github.repository == 'mtseb/leaderboard' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::notice::Build succeeded. Add the HF_TOKEN Actions secret to enable deployment."
+            exit 0
+          fi
+          "$RUNNER_TEMP/tooling/bin/python" -m pip install -r requirements-deploy.txt
+          "$RUNNER_TEMP/tooling/bin/python" deploy.py
