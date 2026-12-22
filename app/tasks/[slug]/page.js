@@ -26,7 +26,7 @@ export default async function Task({ params }) {
         ["Domain", task.domain], ["Signal", task.signal], ["Channels", task.channels],
         ["Length", number(task.length)], ["Archive", task.archive], ["Main metric", metrics[task.type]?.[0] || "Score"],
       ]}/>
-      <p>Dataset <strong>{task.dataset}</strong> · License {task.license} {source && <a href={source}>Source ↗</a>}</p>
+      <p>Dataset <strong>{task.dataset}</strong> · License {task.license} {source && <a target="_blank" rel="noopener noreferrer" href={source}>Source ↗</a>}</p>
     </div>
     <h2 className="table-heading">Model results <small>{rows.length}</small></h2>
     <p className="fine">All archived scores for this task are shown with their training overlap labels.</p>

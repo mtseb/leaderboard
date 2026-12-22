@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { complete, evaluations, models, suites, tasks } from "@/lib/data";
 import { formatScore, metrics, number, summary } from "@/lib/metrics";
 import { EntityCard, ModelLink, PageIntro, Tag } from "@/components/primitives";
+import { countLabel } from "@/lib/explore";
 import Discovery from "@/components/discovery";
 
 function Featured({ suite }) {
@@ -23,7 +24,7 @@ function domainGroups() {
     const group = tasks.filter(task => task.domain === title);
     return { title, href: "/tasks/?domain=" + encodeURIComponent(title),
       text: [...new Set(group.map(task => task.signal))].join(" · "),
-      summary: group.length + " tasks · " + new Set(group.map(task => task.dataset)).size + " datasets",
+      summary: countLabel(group.length, "task") + " · " + countLabel(new Set(group.map(task => task.dataset)).size, "dataset"),
       count: group.length };
   }).sort((a, b) => b.count - a.count);
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchesFilters, optionsFor, readFilters, selectedNames, sortControls, sortedRows, statusFor } from "../lib/explore.js";
+import { applyChanges, countLabel, matchesEntry, pageSize, visibleCount, withFilters, matchesFilters, optionsFor, readFilters, selectedNames, sortControls, sortedRows, statusFor } from "../lib/explore.js";
 
 test("filter links allow multiple values per field, ignore invalid values and intersect different fields", () => {
   const rows = [
@@ -35,4 +35,39 @@ test("sorting round trips through a shared URL and falls back for unavailable me
   assert.deepEqual(read().sort, { key: "score", direction: -1 });
   read().onSort("name", 1);
   assert.deepEqual(read().sort, { key: "name", direction: 1 });
+});
+
+test("one task has to meet all of the selected benchmark filters", () => {
+  const suite = { combinations: [
+    { domain: "Health", types: "Classification", channels: "univariate" },
+    { domain: "Finance", types: "Clustering", channels: "multivariate" },
+  ] };
+  assert.equal(matchesEntry(suite, { types: ["Classification"], domain: ["Finance"] }), false);
+  assert.equal(matchesEntry(suite, { types: ["Classification", "Clustering"], domain: ["Finance"] }), true);
+});
+
+test("filter changes reset the visible page without removing pins or sort order", () => {
+  const params = new URLSearchParams("view=table&pin=raw&sort=count");
+  assert.equal(visibleCount(params), pageSize);
+  applyChanges(params, { limit: pageSize * 2 });
+  assert.equal(visibleCount(new URLSearchParams(params.toString())), 48);
+  applyChanges(params, { limit: null, domain: ["Health", "Web/IT"] });
+  assert.equal(visibleCount(params), pageSize);
+  assert.deepEqual(params.getAll("domain"), ["Health", "Web/IT"]);
+  assert.equal(params.get("pin"), "raw");
+  assert.equal(params.get("sort"), "count");
+  assert.equal(params.get("view"), "table");
+  assert.equal(visibleCount(new URLSearchParams("limit=-1")), pageSize);
+});
+
+test("comparison links carry model selection, task type and repeated facets", () => {
+  const href = withFilters("/compare/", {
+    models: "raw,catch22", type: ["Regression"], domain: ["Human activity", "Energy"], channels: [],
+  });
+  const params = new URL(href, "https://example.org").searchParams;
+  assert.equal(params.get("models"), "raw,catch22");
+  assert.equal(params.get("type"), "Regression");
+  assert.deepEqual(params.getAll("domain"), ["Human activity", "Energy"]);
+  assert.equal(params.has("channels"), false);
+  assert.equal(countLabel(1, "task"), "1 task");
 });

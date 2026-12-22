@@ -1,9 +1,15 @@
+import { useLayoutEffect, useRef } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead } from "./ui/table";
 import { Button } from "./ui/button";
 
-export function DataTable({ label, className, children, headings }) {
-  return <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
+export function DataTable({ label, className, children, headings, resetKey }) {
+  const container = useRef(null);
+  useLayoutEffect(() => {
+    // Keep the selected metric in view while returning to the top ranked row.
+    container.current.scrollTop = 0;
+  }, [resetKey]);
+  return <div ref={container} className="table-wrap" tabIndex={0} role="region" aria-label={label}>
     <Table className={className}>
       <TableHeader><TableRow>{headings}</TableRow></TableHeader>
       <TableBody>{children}</TableBody>

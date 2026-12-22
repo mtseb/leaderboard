@@ -1,20 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { AudioLines } from "lucide-react";
 import { Button } from "./ui/button";
 import { TableCell, TableHead, TableRow } from "./ui/table";
 import { metrics, number } from "../lib/metrics";
-import { matchesFilters, sortControls, sortedRows, taskFields } from "../lib/explore";
-import { Empty, EntityCard, Tag, Stats } from "./primitives";
+import { countLabel, matchesEntry, pageSize, visibleCount, withFilters, sortControls, sortedRows, taskFields } from "../lib/explore";
+import { BreakableName, Empty, EntityCard, Tag, Stats } from "./primitives";
 import { DataTable, SortHeader } from "./data-table";
-import { LayoutToggle, SearchToolbar, SortControls, useViewParams } from "./controls";
+import { LayoutToggle, SearchToolbar, SortControls } from "./controls";
+import { useViewParams } from "./view-state";
 import { ActiveFilters, FilterPanel, useFilters } from "./filters";
 import { CompareLink, PinModel, PinnedModels, modelSelection } from "./model-selection";
 import ModelCard from "./model-card";
 
-const pageSize = 24;
 const configs = {
   benchmarks: {
     fields: [["types", "Task type"], ["domain", "Domain"], ["channels", "Channels"]],
@@ -30,8 +29,15 @@ const configs = {
   },
 };
 
-function CatalogCard({ kind, entry, selection }) {
-  const href = "/" + kind + "/" + entry.id + "/";
+function entryLink(kind, entry, filters) {
+  const path = "/" + kind + "/" + entry.id + "/";
+  if (kind !== "benchmarks") return path;
+  const { types, ...rest } = filters;
+  return withFilters(path, { ...rest, type: types });
+}
+
+function CatalogCard({ kind, entry, selection, filters }) {
+  const href = entryLink(kind, entry, filters);
   if (kind === "models") return <ModelCard model={entry} action={entry.count > 0 &&
     <PinModel name={entry.name} selection={selection} showLabel/>}/>;
   const isTask = kind === "tasks";
@@ -50,11 +56,11 @@ function CatalogCard({ kind, entry, selection }) {
   </EntityCard>;
 }
 
-function CatalogTable({ kind, columns, sort, onSort, page, selection }) {
+function CatalogTable({ kind, columns, sort, onSort, page, selection, filters }) {
   return <DataTable label={kind} headings={columns.map(([key, label]) =>
     <SortHeader key={key} field={key} sort={sort} onSort={onSort} initial={typeof page[0][key] === "string" ? 1 : -1}>{label}</SortHeader>)}>
     {page.map(entry => <TableRow key={entry.id}>
-      <TableHead scope="row">{selection && entry.count > 0 && <PinModel name={entry.name} selection={selection}/>}<Link prefetch={false} href={"/" + kind + "/" + entry.id + "/"}>{entry.name}</Link></TableHead>
+      <TableHead scope="row">{selection && entry.count > 0 && <PinModel name={entry.name} selection={selection}/>}<Link prefetch={false} href={entryLink(kind, entry, filters)}><BreakableName name={entry.name}/></Link></TableHead>
       {columns.slice(1).map(([key]) => <TableCell key={key}>{number(entry[key])}</TableCell>)}
     </TableRow>)}
   </DataTable>;
@@ -62,11 +68,10 @@ function CatalogTable({ kind, columns, sort, onSort, page, selection }) {
 
 export default function Catalog({ kind, entries }) {
   const [params, update] = useViewParams();
-  const [visible, setVisible] = useState(pageSize);
+  const visible = visibleCount(params);
   const { fields, columns } = configs[kind];
   function change(values) {
-    setVisible(pageSize);
-    update(values);
+    update({ ...values, limit: null });
   }
   const state = useFilters(entries, fields, params, change);
   const selection = kind === "models" ? modelSelection(entries.filter(entry => entry.count), params, update) : null;
@@ -75,10 +80,10 @@ export default function Catalog({ kind, entries }) {
   const { sort, onSort } = sortControls(params, change, columns.map(([key]) => key), columns[1][0]);
   const search = query.trim().toLowerCase();
   const matches = entries.filter(entry => (!search || [entry.name, entry.family, entry.dataset, entry.description, entry.type, entry.domain, entry.signal]
-    .some(value => typeof value === "string" && value.toLowerCase().includes(search))) && matchesFilters(entry, state.filters));
+    .some(value => typeof value === "string" && value.toLowerCase().includes(search))) && matchesEntry(entry, state.filters));
   const page = sortedRows(matches, sort.key, sort.direction).slice(0, visible);
   return <>
-    <SearchToolbar label={"Search " + kind} query={query} onQuery={q => change({ q })} count={matches.length + " / " + entries.length}>
+    <SearchToolbar label={"Search " + kind} query={query} onQuery={q => change({ q })} count={page.length + " of " + countLabel(matches.length, kind.slice(0, -1))}>
       {selection && <CompareLink selection={selection}/>}
       <SortControls options={columns} sort={sort} onChange={onSort}/>
       <LayoutToggle value={mode} onChange={view => update({ view })}/>
@@ -86,9 +91,9 @@ export default function Catalog({ kind, entries }) {
     </SearchToolbar>
     <ActiveFilters state={state}/>
     {selection && <PinnedModels selection={selection}/>}
-    {!page.length ? <Empty/> : mode === "cards"
-      ? <div className="catalog-grid">{page.map(entry => <CatalogCard key={entry.id} kind={kind} entry={entry} selection={selection}/>)}</div>
-      : <CatalogTable {...{ kind, columns, sort, onSort, page, selection }}/>}
-    {visible < matches.length && <Button variant="outline" className="more" onClick={() => setVisible(visible + pageSize)}>Show more {kind} ({page.length} of {matches.length})</Button>}
+    {!page.length ? <Empty>No {kind} match. Try a different search or remove a filter.</Empty> : mode === "cards"
+      ? <div className="catalog-grid">{page.map(entry => <CatalogCard key={entry.id} kind={kind} entry={entry} filters={state.filters} selection={selection}/>)}</div>
+      : <CatalogTable filters={state.filters} {...{ kind, columns, sort, onSort, page, selection }}/>}
+    {visible < matches.length && <Button variant="outline" className="more" onClick={() => update({ limit: visible + pageSize })}>Show more {kind} ({page.length} of {matches.length})</Button>}
   </>;
 }

@@ -33,8 +33,8 @@ export default function Header() {
     <div className="utilities">
       <ThemeToggle/>
       <CopyLink/>
-      <a href="https://github.com/mtseb/mtseb" aria-label="MTSEB on GitHub"><GitBranch size={16}/><span>MTSEB</span></a>
-      <a href="https://github.com/mtseb/mtseb/tree/main/docs" aria-label="Documentation"><BookOpen size={16}/><span>Documentation</span></a>
+      <a target="_blank" rel="noopener noreferrer" href="https://github.com/mtseb/mtseb" aria-label="MTSEB on GitHub"><GitBranch size={16}/><span>MTSEB</span></a>
+      <a target="_blank" rel="noopener noreferrer" href="https://github.com/mtseb/mtseb/tree/main/docs" aria-label="Documentation"><BookOpen size={16}/><span>Documentation</span></a>
     </div>
   </header>;
 }

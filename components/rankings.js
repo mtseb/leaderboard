@@ -5,9 +5,10 @@ import { CompareLink, PinModel, PinnedModels, modelSelection } from "./model-sel
 import { TableRow, TableHead, TableCell } from "./ui/table";
 import { Button } from "./ui/button";
 import { csvFile, metrics, summary } from "../lib/metrics";
-import { matchesFilters, sortControls, sortedRows, taskFields } from "../lib/explore";
+import { countLabel, matchesFilters, sortControls, sortedRows, taskFields } from "../lib/explore";
 import { Empty, ModelLink, Score } from "./primitives";
-import { SearchToolbar, useViewParams } from "./controls";
+import { SearchToolbar } from "./controls";
+import { useViewParams } from "./view-state";
 import { DataTable, SortHeader } from "./data-table";
 import { ActiveFilters, FilterPanel, useFilters } from "./filters";
 
@@ -24,12 +25,14 @@ function download(rows, types) {
 
 export default function Rankings({ models, tasks, types }) {
   const [params, update] = useViewParams();
-  const state = useFilters(tasks, taskFields, params, update);
+  const state = useFilters(tasks, [["type", "Task type"], ...taskFields], params, update);
   const query = params.get("q") || "";
   const selection = modelSelection(models, params, update);
   const filtered = tasks.filter(task => matchesFilters(task, state.filters));
   const active = types.filter(type => filtered.some(task => task.type === type));
   const { sort, onSort } = sortControls(params, update, ["name", ...active], active[0]);
+  const tableView = new URLSearchParams(params);
+  tableView.delete("pin");
   const matches = models.filter(model => (model.name + " " + model.family).toLowerCase().includes(query.trim().toLowerCase()));
   const rows = sortedRows(matches.map(model => {
     const scores = Object.fromEntries(active.map(type => [type, summary(model, filtered.filter(task => task.type === type))]));
@@ -38,14 +41,14 @@ export default function Rankings({ models, tasks, types }) {
   const best = Object.fromEntries(active.map(type => [type, Math.max(...rows.map(row => row.scores[type].value ?? -Infinity))]));
   return <>
     <SearchToolbar label="Search model rankings" query={query} onQuery={q => update({ q })}
-      count={rows.length + " models · " + filtered.length + " tasks"}>
-      <CompareLink selection={selection}/>
+      count={countLabel(rows.length, "model") + " · " + countLabel(filtered.length, "task")}>
+      <CompareLink selection={selection} filters={{ ...state.filters, type: types.length === 1 ? types : state.filters.type }}/>
       <Button variant="outline" onClick={() => download(rows, active)} disabled={!rows.length || !active.length}><Download/>Export CSV</Button>
-      <FilterPanel state={state} count={filtered.length}/>
+      <FilterPanel state={state} count={filtered.length} noun="task"/>
     </SearchToolbar>
     <ActiveFilters state={state}/>
     <PinnedModels selection={selection}/>
-    {!rows.length || !active.length ? <Empty/> : <DataTable label="Model rankings" className="rank-table" headings={
+    {!rows.length || !active.length ? <Empty>{!active.length ? "No tasks match these filters." : "No models match your search."}</Empty> : <DataTable resetKey={tableView.toString()} label="Model rankings" className="rank-table" headings={
       ["name", ...active].map(key => <SortHeader key={key} field={key} sort={sort} initial={key === "name" ? 1 : -1}
         onSort={onSort}>
         {key === "name" ? "Model" : <>{key}<small>{metrics[key]?.[0]}</small></>}

@@ -12,6 +12,7 @@ export default function Benchmarks() {
       id: suite.id, name: suite.title, description: metrics[suite.title]?.[1] || suite.description,
       taskCount: suite.tasks.length, count: complete.length, domains: values("domain").length,
       type: types.length === 1 ? types[0] : null, types, typeCount: types.length,
+      combinations: suite.tasks.map(({ type, domain, channels }) => ({ types: type, domain, channels })),
       domain: values("domain"), channels: values("channels"),
     };
   });

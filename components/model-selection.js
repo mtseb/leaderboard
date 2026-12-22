@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { RemovableChip } from "./controls";
-import { selectedNames } from "../lib/explore";
+import { selectedNames, withFilters } from "../lib/explore";
 
 export function modelSelection(models, params, update) {
   const names = selectedNames(params.getAll("pin"), models);
@@ -22,16 +22,17 @@ export function PinModel({ selection, name, showLabel = false }) {
   </label>;
 }
 
-export function CompareLink({ selection }) {
+export function CompareLink({ selection, filters = {} }) {
   if (!selection.names.length) return null;
-  return <Button asChild><Link href={"/compare/?models=" + encodeURIComponent(selection.names.join(","))}>
+  return <Button asChild><Link href={withFilters("/compare/", { models: selection.names.join(","), ...filters })}>
     Compare {selection.names.length} →
   </Link></Button>;
 }
 
 export function PinnedModels({ selection }) {
   if (!selection.names.length) return null;
-  return <div className="actions active-filters">
+  return <div className="actions active-filters pinned-models">
+    <span className="count" role="status">{selection.names.length} / 4 selected</span>
     {selection.names.map(name => <RemovableChip key={name} onRemove={() => selection.toggle(name)}>{name}</RemovableChip>)}
   </div>;
 }

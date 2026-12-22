@@ -32,7 +32,7 @@ export default async function Model({ params }) {
         ["Training disclosure", model.disclosedTraining ? "Disclosed" : "Unreported"],
       ]}/>
       <p>{model.trainingNote}</p>
-      <div className="actions">{external && <a href={external}>Model weights ↗</a>}
+      <div className="actions">{external && <a target="_blank" rel="noopener noreferrer" href={external}>Model weights ↗</a>}
         <span>Revision <code>{model.revision.slice(0, 12)}</code></span></div>
     </div>
     {done === 0 ? <Empty>No archived scores for this model.</Empty> : <>

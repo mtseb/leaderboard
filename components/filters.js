@@ -4,7 +4,7 @@ import { Dialog } from "radix-ui";
 import { ListFilter, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { RemovableChip } from "./controls";
-import { optionsFor, readFilters } from "../lib/explore";
+import { countLabel, optionsFor, readFilters } from "../lib/explore";
 
 export function useFilters(entries, fields, params, update) {
   const facets = optionsFor(entries, fields);
@@ -20,7 +20,7 @@ export function useFilters(entries, fields, params, update) {
   return { facets, filters, active, toggle, clear };
 }
 
-export function FilterPanel({ state, count }) {
+export function FilterPanel({ state, count, noun = "result" }) {
   const { facets, filters, active, toggle, clear } = state;
   return <Dialog.Root>
     <Dialog.Trigger asChild>
@@ -41,7 +41,7 @@ export function FilterPanel({ state, count }) {
           </fieldset>)}</div>
         <div className="section-head">
           <Button variant="ghost" onClick={clear} disabled={!active.length}>Clear filters</Button>
-          <Dialog.Close asChild><Button>Show {count} results</Button></Dialog.Close>
+          <Dialog.Close asChild><Button>Show {countLabel(count, noun)}</Button></Dialog.Close>
         </div>
       </Dialog.Content>
     </Dialog.Portal>

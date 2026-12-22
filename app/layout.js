@@ -1,3 +1,4 @@
+import { ViewSync } from "@/components/view-state";
 import Header from "../components/header";
 import { benchmarkCommit, resultsCommit } from "../lib/data";
 import "./styles.css";
@@ -16,13 +17,14 @@ export default function Layout({ children }) {
     <body>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
+      <ViewSync/>
       <main id="main" className="frame">{children}</main>
       <footer className="frame footer">
         <span>Massive Time Series Embedding Benchmark</span>
         <div>
-          <a href={"https://github.com/mtseb/mtseb/tree/" + benchmarkCommit}>Protocol ↗</a>
-          <a href={"https://github.com/mtseb/results/tree/" + resultsCommit}>Results snapshot ↗</a>
-          <a href="https://github.com/mtseb/leaderboard">GitHub ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href={"https://github.com/mtseb/mtseb/tree/" + benchmarkCommit}>Protocol ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href={"https://github.com/mtseb/results/tree/" + resultsCommit}>Results snapshot ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/mtseb/leaderboard">GitHub ↗</a>
         </div>
       </footer>
     </body>
