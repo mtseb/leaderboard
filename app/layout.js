@@ -3,6 +3,7 @@ import { benchmarkCommit, resultsCommit } from "../lib/data";
 import "./styles.css";
 
 export const metadata = {
+  icons: { icon: { url: "/mtseb.svg", type: "image/svg+xml", sizes: "any" } },
   title: { default: "MTSEB · Time series embeddings", template: "%s · MTSEB" },
   description: "Explore models, tasks and results from the Massive Time Series Embedding Benchmark.",
 };

@@ -103,10 +103,6 @@ small { font-size: .78rem; color: var(--muted); }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-size: 1.18rem; font-weight: 850; line-height: 1; }
 .brand:hover { text-decoration: none; }
 .brand-note { display: block; margin-top: 5px; font: 700 8px ui-monospace, monospace; letter-spacing: .16em; color: var(--muted); }
-.mark { display: flex; align-items: center; gap: 3px; color: var(--accent); }
-.mark i { width: 3px; height: 12px; border-radius: 2px; background: currentColor; }
-.mark i:nth-child(2), .mark i:nth-child(4) { height: 19px; }
-.mark i:nth-child(3) { height: 29px; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; }
 nav a { color: var(--muted); border-radius: 6px; padding: 7px 11px; font-weight: 650; }
 nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }

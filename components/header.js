@@ -7,10 +7,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 
 const routes = [["/", "Overview"], ["/benchmarks/", "Benchmarks"], ["/models/", "Models"], ["/tasks/", "Tasks"], ["/compare/", "Compare"]];
 
-export function Mark() {
-  return <span className="mark" aria-hidden="true"><i/><i/><i/><i/><i/></span>;
-}
-
 export default function Header() {
   const pathname = usePathname();
   const [theme, setTheme] = useState("system");
@@ -24,7 +20,10 @@ export default function Header() {
   }
   return <header className="site-header">
     <div className="frame header-inner">
-      <Link className="brand" href="/" aria-label="MTSEB overview"><Mark/><span>MTSEB<span className="brand-note">BENCHMARK</span></span></Link>
+      <Link className="brand" href="/" aria-label="MTSEB overview">
+        <img src="/mtseb.svg" alt="" width="32" height="32" />
+        <span>MTSEB<span className="brand-note">BENCHMARK</span></span>
+      </Link>
       <nav aria-label="Main navigation">{routes.map(([href, title]) => {
         const active = href === "/" ? pathname === href : pathname.startsWith(href);
         return <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined}>{title}</Link>;
