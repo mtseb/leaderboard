@@ -2,3 +2,7 @@
 /.venv/
 __pycache__/
 .env
+/out/
+/.next/
+/node_modules/
+/generated/

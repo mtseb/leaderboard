@@ -90,7 +90,26 @@ def main():
                 modified,
             ]
         )
-        models.append([model.name, model.family, model.embed_dim, scores])
+        models.append(
+            {
+                "name": model.name,
+                "family": model.family,
+                "dimensions": model.embed_dim,
+                "context": model.context_length,
+                "parameters": model.n_parameters,
+                "license": model.license,
+                "release": model.release_date,
+                "univariate": model.is_univariate,
+                "reference": model.reference,
+                "hub": model.hf_id,
+                "revision": model.revision,
+                "openWeights": model.open_weights,
+                "disclosedTraining": model.is_training_disclosed,
+                "trainingNote": model.training_note,
+                "scores": scores,
+                "counts": {**counts, "modified": modified},
+            }
+        )
         if len(scores) == len(tasks):
             means = [
                 value for group in by_type.values() for value in average(scores, group)
@@ -102,27 +121,34 @@ def main():
     payload = {
         "models": models,
         "tasks": [
-            [
-                t.name,
-                t.type,
-                t.dataset.domain,
-                t.dataset.signal,
-                t.dataset.channels,
-                t.dataset.length_bin,
-            ]
+            {
+                "name": t.name,
+                "type": t.type,
+                "dataset": t.dataset.name,
+                "description": t.dataset.description,
+                "domain": t.dataset.domain,
+                "signal": t.dataset.signal,
+                "channels": t.dataset.channels,
+                "lengthBin": t.dataset.length_bin,
+                "length": t.dataset.length,
+                "archive": t.dataset.archive,
+                "license": t.dataset.license,
+                "licenseSource": t.dataset.license_source,
+                "revision": t.dataset.revision,
+            }
             for t in tasks
         ],
         "types": list(by_type),
+        "benchmarkCommit": benchmark_commit,
+        "resultsCommit": results_commit,
     }
+    generated = ROOT / "generated"
+    generated.mkdir(exist_ok=True)
+    (generated / "benchmark.json").write_text(
+        json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8"
+    )
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
-    source = (ROOT / "space/template.html").read_text(encoding="utf-8")
-    data = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace(
-        "<", r"\u003c"
-    )
-    (output / "index.html").write_text(
-        source.replace("DATA_HERE", data), encoding="utf-8"
-    )
     card = (ROOT / "space/README.md").read_text(encoding="utf-8")
     card = card.replace("BENCHMARK_COMMIT", benchmark_commit).replace(
         "RESULTS_COMMIT", results_commit

@@ -1,30 +1,34 @@
 # MTSEB Leaderboard
 
-Browse time series embedding results by task type, domain, signal, channel count and series
-length. Compare models using the task counts next to their scores. The coverage view includes
-partial and missing runs. The score views require complete runs and exclude tasks marked seen.
+A Next.js static site for the Massive Time Series Embedding Benchmark. Its shadcn/ui
+components live in components/ui. The app has a benchmark catalog, model and task
+details, per-metric rankings, and shareable comparisons. Comparisons use only the
+eligible tasks shared by every selected model.
 
-The benchmark lives in [mtseb/mtseb](https://github.com/mtseb/mtseb). The archived scores live
-in [mtseb/results](https://github.com/mtseb/results). The frontend is hosted in the
-[MTSEB Leaderboard Space](https://huggingface.co/spaces/MTSEB/leaderboard).
+The benchmark lives in [mtseb/mtseb](https://github.com/mtseb/mtseb), and the archived
+scores live in [mtseb/results](https://github.com/mtseb/results). The export is hosted
+in the [MTSEB Leaderboard Space](https://huggingface.co/spaces/MTSEB/leaderboard).
 
-## Build
+## Develop and build
 
-With the benchmark and results checked out alongside this repository, use the benchmark's uv
-environment to generate the site.
+Check out the benchmark and results alongside this repository. Use Node.js 22 or newer.
 
 ```sh
 uv run --project ../mtseb python build.py --results ../results
+npm ci
+npm run dev
 ```
 
-Open dist/index.html in a browser. The build also writes overview and coverage CSVs.
+Use npm test for score logic tests and npm run build to generate the deployable out/
+directory with the static routes, assets and CSVs. The snapshot generator validates
+scores against model and dataset revisions and records both source commits.
 
 ## Publish
 
-GitHub Actions builds the revisions pinned in [sources.env](sources.env).
-Push to main or run the workflow manually to deploy. Configure the repository Actions
-secret HF_TOKEN with a Hugging Face token scoped to write to the existing MTSEB/leaderboard
-Space. Pull requests build the site without deployment access.
+GitHub Actions builds the revisions pinned in sources.env. Push to main or run the
+workflow manually. Configure the repository Actions secret HF_TOKEN with a token
+scoped to write to the existing MTSEB/leaderboard Space. Pull requests build without
+deployment access.
 
-For a manual deployment from this checkout, install requirements-deploy.txt in a local
+To deploy manually, build the site, install requirements-deploy.txt in a local
 environment and run python deploy.py with an authenticated Hugging Face account.
